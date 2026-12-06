@@ -28,7 +28,13 @@ for entry in "${IMAGES[@]}"; do
   target="$REGISTRY/$name:$TAG"
 
   echo "==> $source_image -> $target"
-  docker pull "$source_image"
+  # Если образ уже есть локально (например, его тянул docker compose),
+  # не ходим в Docker Hub повторно: на медленной сети pull зависает.
+  if docker image inspect "$source_image" >/dev/null 2>&1; then
+    echo "    образ уже локально, pull пропущен"
+  else
+    docker pull "$source_image"
+  fi
   docker tag "$source_image" "$target"
   docker push "$target"
 done
