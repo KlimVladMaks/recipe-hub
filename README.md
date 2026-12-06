@@ -9,7 +9,8 @@
 ## Документация
 
 - **Сайт** (MkDocs Material, GitHub Pages): <https://klimvladmaks.github.io/recipe-hub/> —
-  архитектура, быстрый старт, API, Postman, тестирование и технический дизайн.
+  архитектура, быстрый старт, API, Postman, тестирование, технический дизайн
+  и нагрузочные испытания.
 - **OpenAPI / Swagger UI**: спецификация `docs/openapi.yaml`, интерактивная страница
   `/api-docs` и JSON `/openapi.json` на шлюзе после запуска.
 - **Postman**: коллекция и окружения в `tests/postman/` (52 запроса, сквозной сценарий).
@@ -22,6 +23,16 @@ python3 -m venv .venv-docs && .venv-docs/bin/pip install -r requirements-docs.tx
 .venv-docs/bin/mkdocs serve        # http://127.0.0.1:8000/recipe-hub/
 ```
 
+## Соответствие заданиям курса
+
+| Задание | Где смотреть |
+| --- | --- |
+| ДЗ7 — технический дизайн облака | [`docs/cloud/technical-design.md`](docs/cloud/technical-design.md) |
+| ДЗ8 — CI/CD и доставка в облако | [`.github/workflows/`](.github/workflows/), [`deploy/cloud/README.md`](deploy/cloud/README.md) |
+| ДЗ9 — документация API и сайт | [`docs/`](docs/index.md), [`docs/openapi.yaml`](docs/openapi.yaml), [`tests/postman/`](tests/postman/) |
+| ДЗ10 — сценарии нагрузки, метрики, SLO | [`loadtest/`](loadtest/README.md), [`docs/cloud/load-testing.md`](docs/cloud/load-testing.md) |
+| ЛР7 — стенд в Yandex Cloud | [`deploy/cloud/`](deploy/cloud/README.md) — Terraform и манифесты Kubernetes |
+| ЛР8 — нагрузочные испытания, HPA, тюнинг | [`docs/cloud/load-test-report.md`](docs/cloud/load-test-report.md), [`loadtest/results/`](loadtest/results/README.md), [`deploy/cloud/k8s/30-hpa.yaml`](deploy/cloud/k8s/30-hpa.yaml) |
 
 ## Возможности
 
