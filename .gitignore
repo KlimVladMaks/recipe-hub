@@ -22,3 +22,6 @@ deploy/cloud/.last-tag
 deploy/cloud/.url
 deploy/cloud/.ci/
 deploy/cloud/terraform/backend.hcl
+
+# Сырые результаты нагрузочных прогонов (в git — только итоги в docs/)
+loadtest/results/
