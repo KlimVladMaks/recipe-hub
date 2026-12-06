@@ -22,6 +22,15 @@ metadata:
     app: user-service
 spec:
   replicas: 1
+  # На стенде одна реплика и узкое место по CPU: rolling update с
+  # maxSurge=1 требует места для второго пода и может встать намертво,
+  # пока Cluster Autoscaler поднимает узел. Поэтому сначала гасим старый
+  # под, затем поднимаем новый (короткий простой при деплое — цена стенда).
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: user-service
@@ -81,21 +90,27 @@ spec:
                   name: recipehub-secrets
                   key: ADMIN_PASSWORD
           resources:
+            # requests — по фактическому потреблению при 20 RPS (216m),
+            # чтобы HPA на 70% не дёргался на штатной нагрузке.
             requests:
-              cpu: 100m
-              memory: 192Mi
+              cpu: 350m
+              memory: 256Mi
             limits:
-              cpu: 500m
-              memory: 384Mi
+              cpu: 1000m
+              memory: 512Mi
           readinessProbe:
             httpGet:
               path: /api/user-service-health
               port: 3001
             initialDelaySeconds: 10
             periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /api/user-service-health
               port: 3001
             initialDelaySeconds: 60
             periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3

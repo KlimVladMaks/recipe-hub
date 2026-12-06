@@ -54,6 +54,8 @@ nav:
   - Тестирование: testing.md
   - Развёртывание: deployment.md
   - Технический дизайн: cloud/technical-design.md
+  - Нагрузочное тестирование: cloud/load-testing.md
+  - Результаты ЛР8: cloud/load-test-report.md
 
 markdown_extensions:
   - admonition
