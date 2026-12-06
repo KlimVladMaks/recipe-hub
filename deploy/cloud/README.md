@@ -218,11 +218,11 @@ yc quota-manager quota-limit list --service compute \
 
 ## Правила безопасности и экономии
 
-1. **Не пушить в `main` до отдельного решения.** Работаем в `feature/cloud`.
-2. **Перед merge отключить старый VPS-деплой.** В этой ветке
-   `.github/workflows/deploy.yml` переименован в
-   `deploy-vps.yml.disabled`: VPS удалён, и старый workflow не должен
-   пытаться SSH на старый IP.
+1. **Не пушить в `main` без отдельного решения.** Изменения стенда — через
+   ветку и PR: `main` защищён и публикуется на GitHub Pages.
+2. **Перед merge отключить старый VPS-деплой.** `.github/workflows/deploy.yml`
+   переименован в `deploy-vps.yml.disabled`: VPS удалён, и старый workflow не
+   должен пытаться SSH на старый IP.
 3. **Не создавать ресурсы без `terraform plan`.** Первый `apply` — только
    после просмотра плана и понимания, что именно стоит денег.
 4. **Всегда удалять стенд после сессии** — `make down` локально или

@@ -127,6 +127,41 @@ Yandex Managed Service for Kubernetes. Он поднимается через Te
 стоимость и production-вариант — в
 [`docs/cloud/technical-design.md`](docs/cloud/technical-design.md).
 
+## Нагрузочное тестирование (ДЗ10 / ЛР8)
+
+Сценарии и профили нагрузки для [k6](https://grafana.com/docs/k6/latest/) лежат в
+[`loadtest/`](loadtest/README.md): пять сценариев (`read`, `write`, `auth`, `mixed`,
+`health`), пять профилей (`smoke`, `baseline`, `stress`, `spike`, `soak`) и SLO,
+проверяемые порогами k6 (чтение p95 < 300 мс, запись p95 < 600 мс,
+авторизация p95 < 1000 мс, ошибки < 1 %).
+
+```bash
+docker compose up -d
+cd loadtest
+PROFILE=baseline SCENARIO=mixed ./run.sh     # локально
+BASE_URL=http://<IP>/api PROFILE=stress SCENARIO=mixed ./run.sh   # против облака
+```
+
+Каждый прогон оставляет в `results/<прогон>/` паспорт (`meta.txt`), сводку
+(`summary.md`), таблицу по эндпоинтам (`metrics.csv`) и самодостаточный
+`report.html`. Методика, метрики и целевые SLO — в
+[`docs/cloud/load-testing.md`](docs/cloud/load-testing.md).
+
+В облаке дополнительно настроен **Horizontal Pod Autoscaler** для `api-gateway`,
+`user-service` и `recipe-service` (`deploy/cloud/k8s/30-hpa.yaml`: min 1 / max 3,
+цель 70 % CPU) и подобраны requests/limits. Результаты испытаний стенда из двух
+узлов, анализ узких мест по Grafana и таймлайн масштабирования — в отчёте
+[`docs/cloud/load-test-report.md`](docs/cloud/load-test-report.md); артефакты
+прогонов «до/после» закоммичены в
+[`loadtest/results/`](loadtest/results/README.md).
+
+| Профиль `stress` (5 → 100 RPS) | До тюнинга | После тюнинга и HPA |
+|---|---:|---:|
+| Средний RPS | 31,8 | **44,4** |
+| p95, все запросы | 15 435 мс | **1 863 мс** |
+| Доля ошибок | 16,18 % | **0,16 %** |
+| Пороги k6 | провалены | пройдены |
+
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`) — на каждый push и PR: проверка типов всех
@@ -209,8 +244,11 @@ services/
 docs/
   openapi.yaml     # OpenAPI-спецификация публичного и внутреннего API
   index.md         # главная страница сайта документации (MkDocs)
+  cloud/           # технический дизайн (ДЗ7), методика и отчёт по нагрузке (ЛР8)
 tests/             # E2E-тесты (node:test + tsx) и Postman-коллекция
+loadtest/          # сценарии и профили k6 (ДЗ10), артефакты прогонов ЛР8
 deploy/            # Infrastructure as Code: nginx, скрипты, prod-compose, мониторинг
+  cloud/           # стенд Yandex Cloud: Terraform, манифесты k8s, HPA, мониторинг
 .github/workflows/ # CI/CD: проверки, деплой в облако, публикация документации
 mkdocs.yml         # конфигурация сайта документации (Material)
 docker-compose.yml

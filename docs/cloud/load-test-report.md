@@ -6,9 +6,10 @@ Autoscaler и тюнинг requests/limits. Сценарии и профили �
 ([`load-testing.md`](load-testing.md)), здесь — их применение к облачному стенду.
 
 Все прогоны, на которых основан отчёт, выполнены **6 декабря 2026 года** с
-коммита `69d4eda` ветки `feature/load-testing`; сырые артефакты k6 лежат в
-`loadtest/results/` (каталог в `.gitignore`), метрики ресурсов — в локальном
-Prometheus (конфигурация и дашборд — в `deploy/cloud/monitoring/`).
+коммита `69d4eda` (PR #13, `main`); артефакты четырёх ключевых прогонов
+закоммичены в [`loadtest/results/`](https://github.com/KlimVladMaks/recipe-hub/tree/main/loadtest/results)
+(по одному `baseline` и `stress` до и после тюнинга), метрики ресурсов — в
+локальном Prometheus (конфигурация и дашборд — в `deploy/cloud/monitoring/`).
 
 ## Кратко
 
@@ -37,6 +38,12 @@ Prometheus (конфигурация и дашборд — в `deploy/cloud/moni
 | Приложение | 3 сервиса + PostgreSQL ×2 + RabbitMQ, по 1 реплике в простое |
 | Вход | NLB → `api-gateway` :3000, `http://89.169.139.2/api` |
 | Образы | `cr.yandex/crp86qkho6e6nuc66ouc/recipehub-*:69d4eda` |
+
+Стенд поднимался только на время испытаний и после них удалён (`make down`,
+`make status` — пусто). Сейчас платных ресурсов в облаке нет: отчёт и артефакты
+прогонов воспроизводятся из репозитория без повторного развёртывания. Стоимость
+сессии — около 25 ₽ (≈1 ч 40 мин по ~10 ₽/час, расчёт — в разделе 10.1
+[технического дизайна](technical-design.md)).
 
 Генератор нагрузки (k6) работает **на ноутбуке** и ходит через NLB. Это
 осознанный выбор: под k6 в кластере съел бы CPU узла и исказил замеры. Плата —
@@ -310,3 +317,21 @@ cd .. && make down && make status
   второго узла (он появился позже). Данные перезаписаны повторным прогоном с
   тем же профилем; выводы первого прогона (ошибки 0,33 %, p95 4,07 с)
   согласуются с итоговыми.
+
+## 9. Артефакты прогонов
+
+В репозитории закоммичены четыре прогона, на которых построен отчёт
+([`loadtest/results/`](https://github.com/KlimVladMaks/recipe-hub/tree/main/loadtest/results/README.md)).
+У каждого — паспорт (`meta.txt`), сырой экспорт k6, сводка (`summary.md`),
+таблица по эндпоинтам (`metrics.csv`) и самодостаточный `report.html` с графиком p95.
+
+| Прогон | Профиль | Запросов | RPS | p95 | Ошибки |
+|---|---|---:|---:|---:|---:|
+| [`20261206T135910Z`](https://github.com/KlimVladMaks/recipe-hub/tree/main/loadtest/results/20261206T135910Z-baseline-mixed) — до тюнинга | `baseline` | 6 000 | 20,0 | 129,8 мс | 0,00 % |
+| [`20261206T140515Z`](https://github.com/KlimVladMaks/recipe-hub/tree/main/loadtest/results/20261206T140515Z-stress-mixed) — до тюнинга | `stress` | 17 333 | 31,8 | 15 435 мс | 16,18 % |
+| [`20261206T144148Z`](https://github.com/KlimVladMaks/recipe-hub/tree/main/loadtest/results/20261206T144148Z-baseline-mixed) — после | `baseline` | 6 001 | 20,0 | 105,6 мс | 0,00 % |
+| [`20261206T145954Z`](https://github.com/KlimVladMaks/recipe-hub/tree/main/loadtest/results/20261206T145954Z-stress-mixed) — после | `stress` | 23 978 | 44,4 | 1 863 мс | 0,16 % |
+
+Чтобы посмотреть `report.html` без клонирования: открыть файл на GitHub и нажать
+**Raw**, либо склонировать репозиторий и открыть файл локально — внешних
+зависимостей у него нет.

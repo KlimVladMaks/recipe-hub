@@ -53,7 +53,7 @@ Run from repo root unless noted.
 ## Cloud stand & auto-deploy — read before pushing
 
 - **There is no live VPS any more.** `.github/workflows/deploy.yml` was renamed to
-  `.github/workflows/deploy-vps.yml.disabled` on `feature/cloud`: it pointed at a deleted server
+  `.github/workflows/deploy-vps.yml.disabled`: it pointed at a deleted server
   and must not be re-enabled without a real host and fresh secrets.
 - **The cloud stand is disposable and costs money per hour.** Everything lives in `deploy/cloud/`:
   `make up` → `make build` → `make deploy` → `make down`. Never leave it running unattended and

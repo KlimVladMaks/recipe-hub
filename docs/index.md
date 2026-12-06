@@ -28,7 +28,7 @@ RecipeHub — учебный сервис для обмена рецептами
 | Обмен событиями | RabbitMQ 4 (topic exchange) |
 | Инфраструктура | Docker Compose, Kubernetes (Yandex Managed), Terraform, Ansible |
 | Наблюдаемость | Prometheus, Grafana, Loki, Promtail, cAdvisor |
-| Тестирование | `node:test` + `tsx` (E2E), Postman + Newman |
+| Тестирование | `node:test` + `tsx` (E2E), Postman + Newman, k6 (нагрузочные) |
 | CI/CD | GitHub Actions |
 
 ## Разделы документации
@@ -41,6 +41,10 @@ RecipeHub — учебный сервис для обмена рецептами
 - [Развёртывание](deployment.md) — облачный стенд, Terraform и CI/CD.
 - [Технический дизайн](cloud/technical-design.md) — обоснование облачной
   архитектуры (ДЗ7).
+- [Нагрузочное тестирование](cloud/load-testing.md) — сценарии k6, профили
+  нагрузки, метрики и SLO (ДЗ10).
+- [Результаты ЛР8](cloud/load-test-report.md) — испытания облачного стенда,
+  узкие места, HPA и тюнинг лимитов.
 
 ## Быстрые ссылки
 

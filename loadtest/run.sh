@@ -8,7 +8,7 @@
 # Результаты складываются в results/<время>-<профиль>-<сценарий>/:
 #   meta.txt              — паспорт прогона (коммит, профиль, база, k6)
 #   k6.log                — полный вывод k6
-#   k6-summary-export.json — стандартная выгрузка k6
+#   k6-summary-export.json — стандартная выгрузка k6 (JWT пользователей вырезаны)
 #   summary.json          — метрики прогона (без JWT)
 #   summary.md            — таблицы для отчёта
 #   metrics.csv           — по эндпоинтам
@@ -75,6 +75,24 @@ set -e
     echo "exit_code=${STATUS}"
     echo "finished_at=$(date -u +%Y%m%dT%H%M%SZ)"
 } >> "$OUT_DIR/meta.txt"
+
+# k6 кладёт в --summary-export весь объект setup_data, включая JWT пользователей.
+# В артефактах токены не нужны (и не должны попадать в git) — вычищаем их.
+if [[ -f "$OUT_DIR/k6-summary-export.json" ]]; then
+    python3 - "$OUT_DIR/k6-summary-export.json" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+with open(path, encoding="utf-8") as fh:
+    data = json.load(fh)
+for user in (data.get("setup_data") or {}).get("users") or []:
+    if "token" in user:
+        user["token"] = "<redacted>"
+with open(path, "w", encoding="utf-8") as fh:
+    json.dump(data, fh, ensure_ascii=False, indent=2)
+PY
+fi
 
 echo "Готово, код k6: ${STATUS}. Отчёт: ${OUT_DIR}/report.html"
 exit "$STATUS"
