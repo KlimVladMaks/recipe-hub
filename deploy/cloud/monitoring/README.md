@@ -52,6 +52,12 @@ cd deploy/cloud/monitoring
 их из `kubectl get nodes`. При масштабировании Cluster Autoscaler добавляет
 узел — Prometheus подхватывает его сам через file_sd, перезапуск не нужен.
 
+**Если узел появился уже после `start.sh`**, Prometheus не знает его адреса,
+пока не перечитает список. Вызовите `./refresh-targets.sh` — файлы обновятся,
+Prometheus перечитает их в течение 10 секунд. Метрики за прошедшее время с
+нового узла не восстановятся, поэтому при долгих прогонах с автоскейлингом
+проверяйте `curl -s localhost:9090/api/v1/targets | jq '.data.activeTargets[].labels.node'`.
+
 ## Дашборд
 
 `grafana/dashboards/recipehub-loadtest.json` — источник истины, UI-правки не

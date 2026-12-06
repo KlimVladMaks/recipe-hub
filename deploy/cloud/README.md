@@ -211,7 +211,10 @@ yc quota-manager quota-limit list --service compute \
   `Ready`. `scripts/cleanup-stale-pods.sh` удаляет поды со старым тегом.
 - **Rollout на одном узле упирается в CPU**: во время обновления старые и
   новые поды сосуществуют, requests доходят до 95 % и Cluster Autoscaler
-  добавляет второй узел. Для ЛР8 это готовый сценарий для HPA/тюнинга.
+  добавляет второй узел. Поэтому у деплойментов `maxSurge: 0` — иначе на одной
+  реплике обновление встаёт намертво (подробности — в отчёте ЛР8).
+- **Квоты HDD кончаются на втором узле**: 100 GiB `network-hdd` на зону, узел
+  занимает 64 GiB. Увеличение — `yc quota-manager quota-request create`.
 
 ## Правила безопасности и экономии
 
@@ -235,9 +238,12 @@ yc quota-manager quota-limit list --service compute \
    [`docs/cloud/technical-design.md`](../../docs/cloud/technical-design.md).
 2. ~~ДЗ8 — CI/CD в GitHub Actions~~ — готово: `ci.yml`, `deploy-cloud.yml`,
    `infra.yml` (см. раздел «CI/CD» выше).
-3. ДЗ9 — MkDocs, Postman environment для облака, OpenAPI `servers`.
-4. ДЗ10 / ЛР8 — k6, HPA и лимиты ресурсов (в кластере уже включён
-   Cluster Autoscaler, чтобы это не пересоздавать).
+3. ~~ДЗ9 — MkDocs, Postman environment для облака, OpenAPI `servers`~~ —
+   готово.
+4. ~~ДЗ10 / ЛР8 — k6, HPA и лимиты ресурсов~~ — готово: сценарии в
+   [`loadtest/`](../../loadtest/), HPA в `k8s/30-hpa.yaml`, мониторинг в
+   [`monitoring/`](monitoring/README.md), результаты —
+   [`docs/cloud/load-test-report.md`](../../docs/cloud/load-test-report.md).
 
 ## Проверка без облака
 

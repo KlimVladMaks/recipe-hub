@@ -269,7 +269,7 @@ PROFILE=baseline SCENARIO=mixed ./run.sh
 
 ## 12. Что дальше
 
-ЛР8 добавляет к этому:
+ЛР8 добавляет к этому (результаты — в [`load-test-report.md`](load-test-report.md)):
 
 - прогон профилей на облачном стенде через NLB;
 - Prometheus + Grafana: CPU/RAM подов, реплики, задержки, throttling;

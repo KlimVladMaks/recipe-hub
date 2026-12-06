@@ -28,3 +28,6 @@ loadtest/results/
 
 # Локальное состояние мониторинга нагрузочных испытаний
 deploy/cloud/monitoring/.run/
+
+# Python-кеш служебных скриптов
+__pycache__/

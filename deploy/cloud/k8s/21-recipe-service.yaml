@@ -22,6 +22,15 @@ metadata:
     app: recipe-service
 spec:
   replicas: 1
+  # На стенде одна реплика и узкое место по CPU: rolling update с
+  # maxSurge=1 требует места для второго пода и может встать намертво,
+  # пока Cluster Autoscaler поднимает узел. Поэтому сначала гасим старый
+  # под, затем поднимаем новый (короткий простой при деплое — цена стенда).
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: recipe-service
@@ -77,10 +86,10 @@ spec:
               value: http://user-service:3001
           resources:
             requests:
-              cpu: 100m
+              cpu: 250m
               memory: 192Mi
             limits:
-              cpu: 500m
+              cpu: 800m
               memory: 384Mi
           readinessProbe:
             httpGet:
@@ -88,9 +97,13 @@ spec:
               port: 3002
             initialDelaySeconds: 10
             periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /api/recipe-service-health
               port: 3002
             initialDelaySeconds: 60
             periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
